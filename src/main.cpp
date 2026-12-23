@@ -1,20 +1,52 @@
 #include <iostream>
+#include <iomanip>
 
 #include "battery.hpp"
 
 int main()
 {
     const auto battery = batui::find_battery();
-
     if (!battery)
     {
         std::cerr << "No accessible battery found :/\n";
         return 1;
     }
+
+    auto info = batui::read_battery(*battery);
+    if (!info)
+    {
+        std::cerr << "Failed to read battery indo :/\n";
+        return 1;
+    }
     
-    std::cout << "Battery detected: "
-        << battery->string()
-        << '\n';
+    std::cout << std::fixed << std::setprecision(2);
+    std::cout << "Battery: " << info->percentage << "%\n";
+    std::cout << "Status: " << info->status << "\n";
+    std::cout << "Power: " << std::showpos << info->power << std::noshowpos << " W\n";
+    std::cout << "Voltage: " << info->voltage << " V\n";
+    std::cout << "Current: " << info->current * 1000 << " mA\n";
+    std::cout << "Health: " << info->health << "%\n";
+
+    std::cout << "Full capacity: " << info->charge_full * 100 << " mAh\n";
+    std::cout << "Design capacity: " << info->charge_design * 100 << " mAh\n";
+
+    if (info->runtime)
+    {
+        int minutes = static_cast<int>(*info->runtime * 60);
+
+        std::cout << "Time remaining: " << minutes / 60 << "h " << minutes % 60 << "m\n";
+    }
+
+    if (info->cycle_count)
+    {
+        std::cout << "Cycle count: " << static_cast<int>(*info->cycle_count) << '\n';
+    }
+
+    if (info->charge_limit)
+    {
+        std::cout << "Charge limit: " << *info->charge_limit << "%\n";
+    }
+
 
 
 
