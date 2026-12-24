@@ -7,12 +7,17 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSTIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+find_package(SQLite3 REQUIRED)
+
 add_executable(batui
     src/main.cpp
     src/battery.cpp
+    src/database.cpp
 )
 
 target_include_directories(batui PRIVATE include)
+
+target_link_libraries(batui PRIVATE SQLite::SQLite3)
 
 target_compile_options(batui PRIVATE
     -Wall

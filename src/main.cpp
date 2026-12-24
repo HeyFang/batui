@@ -1,10 +1,33 @@
 #include <iostream>
 #include <iomanip>
+#include <string_view>
 
 #include "battery.hpp"
+#include "database.hpp"
 
-int main()
+int main(int argc, char* argv[])
 {
+    if (argc > 1 && std::string_view{argv[1]} == "--db-test")
+    {
+        if (!batui::init_db())
+            return 1;
+
+        batui::HourlyStats stats{};
+
+        stats.hour_start = 1'800'000'000;
+        stats.discharged_percent = 1.2;
+        stats.discharged_wh = 0.58;
+        stats.discharge_sec = 300;
+        stats.observed_sec = 300;
+
+        if (!batui::add_hourly_stats(stats))
+            return 1;
+
+        std::cout << "test stats saved :D\n";
+
+        return 0;
+    }
+
     const auto battery = batui::find_battery();
     if (!battery)
     {
