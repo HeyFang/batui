@@ -16,7 +16,7 @@ namespace batui
 
         if (result != SQLITE_OK)
         {
-            std::cerr << "Failed to open databse :/\n";
+            std::cerr << "Failed to open database :/\n";
             return false;
         }
 
@@ -33,7 +33,7 @@ namespace batui
                 CREATE TABLE IF NOT EXISTS app_usage (
                     date TEXT NOT NULL,
                     app_name TEXT NOT NULL,
-                    active_sec INTEGER NOT NULL DEFAULT 0,
+                    active_sec REAL NOT NULL DEFAULT 0,
                     
                     PRIMARY KEY (date, app_name)
                 );
@@ -150,4 +150,75 @@ namespace batui
 
         return true;
     }
+
+    bool add_app_usage(const std::string& date,
+        const std::string& app_name,
+        double active_sec)
+    {
+        sqlite3* raw_db = nullptr;
+
+        int result = sqlite3_open("history.db", &raw_db);
+
+        std::unique_ptr<sqlite3, decltype(&sqlite3_close)>
+            db{raw_db, sqlite3_close};
+
+        if (result != SQLITE_OK)
+        {
+            std::cerr << "Failed to open database :/\n";
+            return false;
+        }
+
+        sqlite3_busy_timeout(db.get(), 2000);
+        
+        const char* query = R"(
+            INSERT INTO app_usage (
+                date,
+                app_name,
+                active_sec
+            )
+            VALUES (?, ?, ?)
+            
+            ON CONFLICT(date, app_name) DO UPDATE SET
+                active_sec =
+                    app_usage.active_sec
+                    + excluded.active_sec;
+        )";
+
+        sqlite3_stmt* raw_stmt = nullptr;
+
+        result = sqlite3_prepare_v2(
+            db.get(),
+            query,
+            -1,
+            &raw_stmt,
+            nullptr
+        );
+
+        std::unique_ptr<
+            sqlite3_stmt,
+            decltype(&sqlite3_finalize)
+        > stmt{raw_stmt, sqlite3_finalize};
+
+        if (result != SQLITE_OK)
+        {
+            std::cerr << sqlite3_errmsg(db.get()) << '\n';
+            return false;
+        }
+
+        if (sqlite3_bind_text(stmt.get(), 1, date.c_str(), -1, SQLITE_TRANSIENT) != SQLITE_OK ||
+            sqlite3_bind_text(stmt.get(), 2, app_name.c_str(), -1, SQLITE_TRANSIENT) != SQLITE_OK ||
+            sqlite3_bind_double(stmt.get(), 3, active_sec) != SQLITE_OK)
+        {
+            std::cerr << "Failed to bind app usage :/\n";
+            return false;
+        }
+
+        if (sqlite3_step(stmt.get()) != SQLITE_DONE)
+        {
+            std::cerr << sqlite3_errmsg(db.get()) << '\n';
+            return false;
+        }
+        return true;
+    }
+
 }

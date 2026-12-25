@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 
 namespace batui
 {
@@ -19,4 +20,8 @@ namespace batui
 
 
     bool add_hourly_stats(const HourlyStats& stats);
+
+    bool add_app_usage(const std::string& date, 
+            const std::string& app_name,
+            double active_sec);
 }

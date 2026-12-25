@@ -5,6 +5,7 @@
 #include "battery.hpp"
 #include "database.hpp"
 #include "collector.hpp"
+#include "activity.hpp"
 
 int main(int argc, char* argv[])
 {
@@ -29,8 +30,14 @@ int main(int argc, char* argv[])
         return 0;
     }
 
-    if (argc > 1 && std::string_view{argv[1]} == "--collect"){
+    if (argc > 1 && std::string_view{argv[1]} == "--collect")
+    {
         return batui::run_collector();
+    }
+
+    if (argc > 1 && std::string_view{argv[1]} == "--activity")
+    {
+        return batui::run_activity_tracker();
     }
 
     const auto battery = batui::find_battery();
