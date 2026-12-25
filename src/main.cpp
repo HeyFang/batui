@@ -4,6 +4,7 @@
 
 #include "battery.hpp"
 #include "database.hpp"
+#include "collector.hpp"
 
 int main(int argc, char* argv[])
 {
@@ -26,6 +27,10 @@ int main(int argc, char* argv[])
         std::cout << "test stats saved :D\n";
 
         return 0;
+    }
+
+    if (argc > 1 && std::string_view{argv[1]} == "--collect"){
+        return batui::run_collector();
     }
 
     const auto battery = batui::find_battery();

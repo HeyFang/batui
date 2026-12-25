@@ -13,6 +13,7 @@ add_executable(batui
     src/main.cpp
     src/battery.cpp
     src/database.cpp
+    src/collector.cpp
 )
 
 target_include_directories(batui PRIVATE include)
